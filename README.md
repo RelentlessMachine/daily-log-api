@@ -1,6 +1,7 @@
 # Daily Log API
-A small FastAPI service that stores my daily numbers (steps, sleep hours, study minutes) and returns them as JSON.
-
+A small FastAPI service that accepts daily numbers 
+(steps, sleep hours, study minutes) and returns them as JSON.
+Entries are kept in memory and reset when the server restarts.
 ## Run
 ```
 python3 -m venv .venv
