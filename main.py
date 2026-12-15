@@ -1,12 +1,19 @@
-import json
-from pathlib import Path
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-app = FastAPI()
+import db
 
-DATA_FILE = Path("entries.json")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
 
 class Entry(BaseModel):
     date: str
@@ -14,26 +21,18 @@ class Entry(BaseModel):
     sleep_hours: float
     study_minutes: int
 
-def load_entries() -> list[dict]:
-    if not DATA_FILE.exists():
-        return []
-    return json.loads(DATA_FILE.read_text())
-
-
-def save_entries(entries: list[dict]) -> None:
-    DATA_FILE.write_text(json.dumps(entries, indent=2))
 
 @app.get("/")
 def read_root():
     return {"message": "hello"}
 
+
 @app.post("/entries")
 def add_entry(entry: Entry):
-    entries = load_entries()
-    entries.append(entry.model_dump())
-    save_entries(entries)
+    db.add_entry(entry.date, entry.steps, entry.sleep_hours, entry.study_minutes)
     return entry
+
 
 @app.get("/entries")
 def list_entries():
-    return load_entries()
+    return db.list_entries()

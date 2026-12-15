@@ -1,7 +1,8 @@
 # Daily Log API
 A small FastAPI service that accepts daily numbers 
 (steps, sleep hours, study minutes) and returns them as JSON.
-Entries are kept in memory and reset when the server restarts.
+Entries are saved in a SQLite database file(entries.db)->
+so persistant
 ## Run
 ```
 python3 -m venv .venv

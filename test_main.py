@@ -1,17 +1,16 @@
-import json
-
 import pytest
 from fastapi.testclient import TestClient
 
-import main
+import db
 from main import app
 
 client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
-def temp_data_file(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, "DATA_FILE", tmp_path / "entries.json")
+def temp_db(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_FILE", str(tmp_path / "test.db"))
+    db.init_db()
 
 
 def test_root():
@@ -40,10 +39,10 @@ def test_list_entries():
     assert response.json()[0]["date"] == "2026-12-07"
 
 
-def test_entry_is_saved_to_file():
+def test_entry_is_saved_to_db():
     client.post(
         "/entries",
         json={"date": "2026-12-08", "steps": 11500, "sleep_hours": 8.0, "study_minutes": 20},
     )
-    saved = json.loads(main.DATA_FILE.read_text())
+    saved = db.list_entries()
     assert saved[0]["date"] == "2026-12-08"
