@@ -46,3 +46,30 @@ def test_entry_is_saved_to_db():
     )
     saved = db.list_entries()
     assert saved[0]["date"] == "2026-12-08"
+
+
+def test_bad_date_is_rejected():
+    response = client.post(
+        "/entries",
+        json={"date": "banana", "steps": 1000, 
+        "sleep_hours": 7.0, "study_minutes": 10},
+    )
+    assert response.status_code == 422
+
+
+def test_negative_steps_is_rejected():
+    response = client.post(
+        "/entries",
+        json={"date": "2026-12-16", "steps": -5, 
+        "sleep_hours": 7.0, "study_minutes": 10},
+    )
+    assert response.status_code == 422
+
+def test_rejected_entry_is_not_saved():
+    client.post(
+        "/entries",
+        json={"date": "banana", "steps": 1000,
+        "sleep_hours": 7.0, "study_minutes": 10
+        }
+    )
+    assert db.list_entries() == []

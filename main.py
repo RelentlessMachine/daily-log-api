@@ -1,7 +1,8 @@
+import datetime
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import db
 
@@ -16,10 +17,10 @@ app = FastAPI(lifespan=lifespan)
 
 
 class Entry(BaseModel):
-    date: str
-    steps: int
-    sleep_hours: float
-    study_minutes: int
+    date: datetime.date
+    steps: int = Field(ge=0)
+    sleep_hours: float = Field(ge=0, le=24)
+    study_minutes: int = Field(ge=0)
 
 
 @app.get("/")
@@ -29,7 +30,7 @@ def read_root():
 
 @app.post("/entries")
 def add_entry(entry: Entry):
-    db.add_entry(entry.date, entry.steps, entry.sleep_hours, entry.study_minutes)
+    db.add_entry(entry.date.isoformat(), entry.steps, entry.sleep_hours, entry.study_minutes)
     return entry
 
 
