@@ -43,3 +43,15 @@ def list_entries():
         {"date": r[0], "steps": r[1], "sleep_hours": r[2], "study_minutes": r[3]}
         for r in rows
     ]
+
+
+def get_entry(date):
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT date, steps, sleep_hours, study_minutes FROM entries WHERE date = ? ORDER BY id DESC LIMIT 1",
+        (date,),
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    return {"date": row[0], "steps": row[1],"sleep_hours": row[2], "study_minutes": row[3]}

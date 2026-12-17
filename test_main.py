@@ -73,3 +73,19 @@ def test_rejected_entry_is_not_saved():
         }
     )
     assert db.list_entries() == []
+
+
+
+def test_get_entry_by_date():
+    client.post(
+        "/entries",
+        json={"date": "2026-12-17", "steps": 5000, 
+        "sleep_hours": 7.0, "study_minutes": 15},
+        )
+    response = client.get("/entries/2026-12-17")
+    assert response.status_code == 200
+    assert response.json()["steps"] == 5000
+
+def test_get_missing_entry_returns_404():
+    response = client.get("/entries/2026-01-01")
+    assert response.status_code == 404

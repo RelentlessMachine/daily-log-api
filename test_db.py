@@ -23,4 +23,6 @@ def test_add_and_list_entry():
         "study_minutes": 30
      }
 
-     
+
+def test_get_entry_returns_none_when_missing():
+    assert db.get_entry("2026-01-01") is None

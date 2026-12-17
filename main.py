@@ -1,7 +1,7 @@
 import datetime
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 import db
@@ -37,3 +37,11 @@ def add_entry(entry: Entry):
 @app.get("/entries")
 def list_entries():
     return db.list_entries()
+
+
+@app.get("/entries/{entry_date}")
+def get_entry(entry_date: datetime.date):
+    entry = db.get_entry(entry_date.isoformat())
+    if entry is None:
+        raise HTTPException(status_code=404, detail="entry not found")
+    return entry
