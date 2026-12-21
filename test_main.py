@@ -89,3 +89,27 @@ def test_get_entry_by_date():
 def test_get_missing_entry_returns_404():
     response = client.get("/entries/2026-01-01")
     assert response.status_code == 404
+
+
+def test_stats_empty():
+    response = client.get("/stats")
+    assert response.status_code == 200
+    assert response.json()["count"] == 0
+
+
+def test_stats_avarage():
+    client.post(
+        "/entries",
+        json={"date": "2026-12-20", "steps": 8000, "sleep_hours": 6.0, "study_minutes": 10},
+    )
+    client.post(
+        "/entries",
+        json={"date": "2026-12-21", "steps": 12000, "sleep_hours": 8.0, "study_minutes": 30},
+    )
+    response = client.get("/stats")
+    assert response.json() == {
+        "count": 2,
+        "avg_steps": 10_000,
+        "avg_sleep_hours": 7.0,
+        "avg_study_minutes": 20,
+    }

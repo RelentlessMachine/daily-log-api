@@ -45,3 +45,8 @@ def get_entry(entry_date: datetime.date):
     if entry is None:
         raise HTTPException(status_code=404, detail="entry not found")
     return entry
+
+
+@app.get("/stats")
+def stats():
+    return db.get_stats()

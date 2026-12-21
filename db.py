@@ -55,3 +55,21 @@ def get_entry(date):
     if row is None:
         return None
     return {"date": row[0], "steps": row[1],"sleep_hours": row[2], "study_minutes": row[3]}
+
+
+def get_stats():
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT COUNT (*), AVG(steps), AVG(sleep_hours),AVG(study_minutes) FROM entries"
+        ).fetchone()
+    conn.close()
+    count, avg_steps, avg_sleep, avg_study = row
+    if count == 0:
+        return {"count": 0, "avg_steps": None, "avg_sleep": None, "avg_study": None}
+
+    return {
+        "count": count,
+        "avg_steps": round(avg_steps),
+        "avg_sleep_hours": round(avg_sleep, 1),
+        "avg_study_minutes": round(avg_study),
+    }
